@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>MathX Future - Jogo de Tabuada Futurista</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Orbitron', sans-serif;
+    background:#050816;
+    overflow:hidden;
+    color:white;
+}
+
+/* FUNDO */
+
+body::before{
+    content:'';
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:
+    radial-gradient(circle at top left,#00fff244,transparent 30%),
+    radial-gradient(circle at bottom right,#7b00ff55,transparent 30%),
+    linear-gradient(120deg,#02040f,#060b1f,#040816);
+    z-index:-2;
+}
+
+body::after{
+    content:'';
+    position:fixed;
+    width:100%;
+    height:100%;
+    background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size:40px 40px;
+    z-index:-1;
+}
+
+/* MENU */
+
+.topbar{
+    width:100%;
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:100;
+    backdrop-filter:blur(10px);
+    background:rgba(255,255,255,0.04);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.logo{
+    font-size:26px;
+    font-weight:800;
+    color:#00fff2;
+    text-shadow:0 0 15px #00fff2;
+}
+
+.stats{
+    display:flex;
+    gap:20px;
+    font-size:14px;
+}
+
+/* APP */
+
+.app{
+    width:100%;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding-top:80px;
+}
+
+/* CELULAR */
+
+.phone{
+    width:360px;
+    height:720px;
+    background:#0b1025;
+    border-radius:40px;
+    border:2px solid #00fff2;
+    box-shadow:0 0 40px #00fff266;
+    overflow:hidden;
+    position:relative;
+}
+
+.screen{
+    width:100%;
+    height:100%;
+    padding:25px;
+    display:flex;
+    flex-direction:column;
+}
+
+/* TELA INICIAL */
+
+.start-screen{
+    margin-top:50px;
+    text-align:center;
+}
+
+.start-screen h1{
+    font-size:42px;
+    margin-bottom:20px;
+    background:linear-gradient(90deg,#00fff2,#7b00ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.start-screen p{
+    color:#b9c4ff;
+    margin-bottom:40px;
+    line-height:1.6;
+}
+
+/* BOTÕES */
+
+.btn{
+    width:100%;
+    padding:18px;
+    border:none;
+    border-radius:18px;
+    margin-top:15px;
+    font-family:'Orbitron', sans-serif;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn-primary{
+    background:linear-gradient(90deg,#00fff2,#00b7ff);
+    color:#000;
+    font-weight:700;
+    box-shadow:0 0 20px #00fff2;
+}
+
+.btn-primary:hover{
+    transform:scale(1.03);
+}
+
+.btn-secondary{
+    background:#171d3d;
+    color:white;
+}
+
+/* GAME */
+
+.game-screen{
+    display:none;
+    flex-direction:column;
+    height:100%;
+}
+
+.game-top{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:40px;
+    margin-top:10px;
+}
+
+.box{
+    background:#111733;
+    padding:12px 18px;
+    border-radius:15px;
+    border:1px solid rgba(255,255,255,0.08);
+    text-align:center;
+}
+
+.question-area{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+.question{
+    font-size:70px;
+    margin-bottom:40px;
+    color:#00fff2;
+    text-shadow:0 0 20px #00fff2;
+}
+
+.answers{
+    width:100%;
+    display:grid;
+    gap:15px;
+}
+
+.answer-btn{
+    padding:18px;
+    border:none;
+    border-radius:18px;
+    background:#171d3d;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+    transition:0.3s;
+    font-family:'Orbitron', sans-serif;
+}
+
+.answer-btn:hover{
+    background:#00fff2;
+    color:#000;
+    transform:scale(1.03);
+}
+
+.correct{
+    background:#00ff88 !important;
+    color:#000 !important;
+}
+
+.wrong{
+    background:#ff3355 !important;
+}
+
+/* GAME OVER */
+
+.game-over{
+    display:none;
+    height:100%;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+}
+
+.game-over h2{
+    font-size:45px;
+    margin-bottom:20px;
+    color:#00fff2;
+}
+
+.final-score{
+    font-size:24px;
+    margin-bottom:30px;
+}
+
+/* ANIMAÇÃO */
+
+.pulse{
+    animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+    0%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.05);
+    }
+
+    100%{
+        transform:scale(1);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+
+    <div class="logo">
+        MATHX FUTURE
+    </div>
+
+    <div class="stats">
+        <div>⚡ XP</div>
+        <div>🚀 ONLINE</div>
+    </div>
+
+</div>
+
+<div class="app">
+
+    <div class="phone">
+
+        <div class="screen">
+
+            <!-- TELA INICIAL -->
+
+            <div class="start-screen" id="startScreen">
+
+                <h1>MATHX</h1>
+
+                <p>
+                    O jogo de tabuada mais avançado do futuro.
+                    Resolva desafios matemáticos e suba no ranking galáctico.
+                </p>
+
+                <button class="btn btn-primary pulse" onclick="startGame()">
+                    INICIAR MISSÃO
+                </button>
+
+                <button class="btn btn-secondary">
+                    MODO RANKING
+                </button>
+
+            </div>
+
+            <!-- JOGO -->
+
+            <div class="game-screen" id="gameScreen">
+
+                <div class="game-top">
+
+                    <div class="box">
+                        <div>PONTOS</div>
+                        <h2 id="score">0</h2>
+                    </div>
+
+                    <div class="box">
+                        <div>TEMPO</div>
+                        <h2 id="timer">30</h2>
+                    </div>
+
+                </div>
+
+                <div class="question-area">
+
+                    <div class="question" id="question">
+                        2 x 2
+                    </div>
+
+                    <div class="answers" id="answers">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- GAME OVER -->
+
+            <div class="game-over" id="gameOver">
+
+                <h2>MISSÃO FINALIZADA</h2>
+
+                <div class="final-score">
+                    SUA PONTUAÇÃO:
+                    <span id="finalScore">0</span>
+                </div>
+
+                <button class="btn btn-primary" onclick="restartGame()">
+                    JOGAR NOVAMENTE
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let score = 0;
+let time = 30;
+let correctAnswer = 0;
+let timerInterval;
+
+const scoreEl = document.getElementById("score");
+const timerEl = document.getElementById("timer");
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+
+function startGame(){
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("gameScreen").style.display = "flex";
+
+    score = 0;
+    time = 30;
+
+    scoreEl.innerText = score;
+    timerEl.innerText = time;
+
+    generateQuestion();
+
+    timerInterval = setInterval(() => {
+
+        time--;
+
+        timerEl.innerText = time;
+
+        if(time <= 0){
+
+            endGame();
+
+        }
+
+    },1000);
+
+}
+
+function generateQuestion(){
+
+    let num1 = Math.floor(Math.random() * 10) + 1;
+    let num2 = Math.floor(Math.random() * 10) + 1;
+
+    correctAnswer = num1 * num2;
+
+    questionEl.innerText = `${num1} × ${num2}`;
+
+    let answers = [correctAnswer];
+
+    while(answers.length < 4){
+
+        let wrongAnswer = Math.floor(Math.random() * 100);
+
+        if(!answers.includes(wrongAnswer)){
+            answers.push(wrongAnswer);
+        }
+
+    }
+
+    answers.sort(() => Math.random() - 0.5);
+
+    answersEl.innerHTML = "";
+
+    answers.forEach(answer => {
+
+        let button = document.createElement("button");
+
+        button.classList.add("answer-btn");
+
+        button.innerText = answer;
+
+        button.onclick = () => checkAnswer(answer, button);
+
+        answersEl.appendChild(button);
+
+    });
+
+}
+
+function checkAnswer(answer, button){
+
+    const buttons = document.querySelectorAll(".answer-btn");
+
+    buttons.forEach(btn => btn.disabled = true);
+
+    if(answer === correctAnswer){
+
+        button.classList.add("correct");
+
+        score += 10;
+
+        scoreEl.innerText = score;
+
+    }else{
+
+        button.classList.add("wrong");
+
+        buttons.forEach(btn => {
+
+            if(parseInt(btn.innerText) === correctAnswer){
+
+                btn.classList.add("correct");
+
+            }
+
+        });
+
+    }
+
+    setTimeout(() => {
+
+        generateQuestion();
+
+    },1000);
+
+}
+
+function endGame(){
+
+    clearInterval(timerInterval);
+
+    document.getElementById("gameScreen").style.display = "none";
+    document.getElementById("gameOver").style.display = "flex";
+
+    document.getElementById("finalScore").innerText = score;
+
+}
+
+function restartGame(){
+
+    document.getElementById("gameOver").style.display = "none";
+
+    startGame();
+
+}
+
+</script>
+
+</body>
+</html>
